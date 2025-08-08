@@ -75,7 +75,7 @@
             
         </div>
         <div class="button-container">
-            <button id="refresh-assigned-table" type="button" class="btn btn-primary">Refresh Patients</button>
+            <button id="refresh-assigned-patients-table" type="button" class="btn btn-primary">Refresh Patients</button>
         </div>
 
         <div id="medical-notes-card">
@@ -123,22 +123,39 @@
 
         <section class="announcements">
             <h3> Announcements</h3>
-
+            <button id="refresh-announcements" type="button" class="btn btn-secondary">Refresh Announcements</button>
             <ul id="announcement-list-items">
             </ul>
         </section>
-
+        <section class="claims-section">
+            <h3>User Claims (Debug Info)</h3>
+            <ul>
+                @foreach (var claim in Model.UserClaims)
+                {
+                    <li><strong>@claim.Type</strong>: @claim.Value</li>
+                }
+            </ul>
+            
+        </section>
+        
 
     </main>
     <footer>
     </footer>
-
+   
+   
+    <script src="https://cdn.auth0.com/js/auth0-spa-js/2.0/auth0-spa-js.production.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script>
-        app.appointments();
-
+        
+         
+        document.addEventListener('DOMContentLoaded', function () {
+           app.appointments();
+            app.doctors();
+           
+        });
+         
 
     </script>
 </body>
 
-</html>

@@ -20,9 +20,10 @@
 
             
         </div>
+       
         <div class="header-right">
-            <input type="text" id="nameInput" placeholder="Search patient" class="search-bar" />
-            <label id="searchLabel"for="nameInput">Search:</label>
+            <input type="text" id="emailInput" placeholder="Search by email" class="search-bar" />
+            <label id="searchLabel" for="emailInput">Search:</label>
         </div>
         <div class="avatar-right">
             <label id="user-avatar" class=""></label>
@@ -48,18 +49,57 @@
                     <button id="reception-View-patients"> View patients</button>
                    
                 </div>
-                <div id="patient-history" class="patient-nav">
+               @*  <div id="patient-history" class="patient-nav">
                     <img src="~/lib/Medical Records.png" alt="History Avatar" class="avatar" />
                     <h3> View History</h3>
                     <a href="#">Search History</a>
-                </div>
+                </div> *@
                 <div id="patient-appointments" class="patient-nav">
                     <img src="~/lib/Calendar Ok.png" alt="Calendar Avatar" class="avatar" />
                     <h3> Today's <br /> Appointments</h3>
-                    <a href="#">Manage Appointments</a>
+                    <button id="reception-edit-appointments"> Edit Appointment</button>
                 </div>
 
             </div> @* Appointments *@
+            <form id="patient-form" method="post" style="display: none;">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Full Name</label>
+                    <input type="text" id="name" name="Name" class="form-control" placeholder="Enter full name" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="date" class="form-label">Preferred Appointment Date</label>
+                    <input type="date" id="date" name="AppointmentDate" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="speciality" class="form-label">Speciality</label>
+                    <select id="speciality" name="Speciality" class="form-select" required>
+                        <option value="">-- Select Speciality --</option>
+                        <option value="Dental">Dental</option>
+                        <option value="Optical">Optical</option>
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Pediatrics">Pediatrics</option>
+                        <option value="Dermatology">Dermatology</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="booking" class="form-label">Appointment Action</label>
+                    <select id="booking" name="booking" class="form-select" required title="Choose booking action">
+                        <option value="Schedule">Book</option>
+                        <option value="Delete">Delete</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" name="email" id="email" class="form-control" placeholder="Enter email address" required />
+                </div>
+
+                <button id="patient-submit-button" type="submit" class="btn btn-primary">Book Appointment</button>
+                <button id="patient-edit-button" type="submit" class="btn btn-primary">Edit Appointment</button>
+            </form>
             <h2>Appointments</h2>
             <table id="patients-table" class="table table-bordered table-striped">
                 <thead class="table-dark">
@@ -78,8 +118,11 @@
                        
                     </tr>
                 </tbody>
-
             </table>
+            <div class="button-container">
+                <button id="refresh-appointment-table" type="button" class="btn btn-primary">Refresh Appointments</button>
+            </div>
+
             <h2>Patients List</h2>
             <table id="all-patient-table" class="table table-bordered table-striped">
                 <thead class="table-dark">
@@ -123,7 +166,7 @@
             &copy; 2025 - Hospital App - <a asp-area="" asp-page="/Privacy">Privacy</a>
         </div>
     </footer>
-
+    <script src="https://cdn.auth0.com/js/auth0-spa-js/2.0/auth0-spa-js.production.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script>
         
