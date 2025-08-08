@@ -1,5 +1,6 @@
 ﻿using HospitalApp.Interfaces;
 using HospitalApp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HospitalApi.Controllers
@@ -14,6 +15,7 @@ namespace HospitalApi.Controllers
         {
             _patientsRepository = patientsRepository;
         }
+       // [Authorize(Policy = "Doctor")]
         [HttpGet]
         public ActionResult<MedicalNote> Get()
         {
@@ -22,7 +24,7 @@ namespace HospitalApi.Controllers
                 ? NotFound($"No medical note found")
                 : Ok(note);
         }
-
+      //  [Authorize(Policy = "Doctor")]
         [HttpGet("{id}")]
         public ActionResult<MedicalNote> Get(int id)
         {
@@ -31,7 +33,7 @@ namespace HospitalApi.Controllers
                 ? NotFound($"No medical note found with ID {id}")
                 : Ok(note);
         }
-
+       // [Authorize(Policy = "Doctor")]
         [HttpPost]
         public IActionResult Post([FromBody] MedicalNote medicalNote)
         {
@@ -41,6 +43,7 @@ namespace HospitalApi.Controllers
             return Ok("Medical note updated successfully");
         }
 
+        //[Authorize(Policy = "Doctor")]
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {

@@ -3,6 +3,7 @@ using HospitalApp.Dto;
 using HospitalApp.Interfaces;
 using HospitalApp.Models;
 using HospitalApp.Repository;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -21,21 +22,22 @@ namespace HospitalApi.Controllers
             _mapper = imapper;
         }
         // GET: api/<PatientsController>
+
+       // [Authorize(Policy = "AdminReceptionDoctor")]
         [HttpGet]
         public ActionResult<List<PatientDto>> Get()
         {
             var patients = _mapper.Map<List<PatientDto>>(_patientsRepository.GetPatients().ToList());
             return Ok(patients);
         }
-        [HttpGet("by-name/{name}")]
-        public ActionResult<Patient> Get(string name)
+        // [Authorize(Policy = "AdminReceptionDoctor")]
+        [HttpGet("by-email/{email}")]
+        public ActionResult<Patient> GetByEmail(string email)
         {
-            var patient = _patientsRepository.SearchPatient(name);
-            
+            var patient = _patientsRepository.SearchPatientByEmail(email);
             return Ok(patient);
-
         }
-
+        //[Authorize(Policy = "AdminReceptionDoctor")]
         // GET api/<PatientsController>/5
         [HttpGet("{id:int}")]
         public ActionResult<Patient> Get(int id)
@@ -44,14 +46,7 @@ namespace HospitalApi.Controllers
             return Ok(patient);
         }
 
-        //[HttpGet("history")]
-        //public ActionResult<ICollection<Appointment>> Get([FromBody] string name)
-        //{
-        //    var history = _patientsRepository.GetPatientHistory(name).ToList();
-        //    return Ok(history);
-
-
-        //}
+       // [Authorize(Policy = "AdminReceptionDoctor")]
         // POST api/<PatientsController>
         [HttpPost]
         public void Post([FromBody] Patient patient)
@@ -59,7 +54,7 @@ namespace HospitalApi.Controllers
             _patientsRepository.RegisterPatient(patient);
             Ok(patient);
         }
-
+        //[Authorize(Policy = "Doctor")]
         // PUT api/<PatientsController>/5
         [HttpPut("{id}")]
         public void Put(int id, [FromBody] int room)

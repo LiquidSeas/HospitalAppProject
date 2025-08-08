@@ -1,4 +1,4 @@
-@HospitalApi_HostAddress = http://localhost:5032
+@HospitalApi_HostAddress = http://localhost:5058
 
 GET {{HospitalApi_HostAddress}}/weatherforecast/
 Accept: application/json

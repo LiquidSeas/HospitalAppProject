@@ -15,7 +15,7 @@ namespace HospitalApp.Repository
         public PatientsRepository(IConfiguration configuration)
         {
             _connectionString = configuration.GetConnectionString("DefaultConnection");
-            Console.WriteLine(_connectionString);
+            
         }
 
         public ICollection<Patient> GetPatients()
@@ -72,20 +72,23 @@ namespace HospitalApp.Repository
             }
         }
 
-        public Patient SearchPatient(string name)
+        public IEnumerable<Patient> SearchPatientByEmail(string email)
         {
             try
             {
-                string sqlQuery = "SELECT * FROM dbo.Patients WHERE Name = @Name";
+                string query = @"SELECT Id, Name, Phone, Email, Room, Gender, AssignedDoctorId, Status 
+                        FROM dbo.Patients 
+                        WHERE Email LIKE @Email";
 
                 using (IDbConnection dbConnection = new SqlConnection(_connectionString))
                 {
-                    return dbConnection.QueryFirstOrDefault<Patient>(sqlQuery, new { Name = name });
+                    var parameters = new { Email = $"%{email}%" };
+                    return dbConnection.Query<Patient>(query, parameters);
                 }
             }
             catch (Exception ex)
             {
-                throw new Exception("Error searching for patient", ex);
+                throw new Exception($"Could not search patient by email: {ex.Message}", ex);
             }
         }
         public void UpdatePatientsRoom(int id, int room)
@@ -128,25 +131,70 @@ namespace HospitalApp.Repository
         }
 
         //appointments
-        public void UpdateAppointment(int id,string status)
+       
+        public void CompleteAppointment(string email, string status)
         {
             try
             {
                 string query = @"UPDATE dbo.Appointments 
-                     SET Status = @Status 
-                     WHERE Id = @Id";
+                        SET Status = @Status
+                        WHERE Email = @Email";
 
                 using (IDbConnection dbConnection = new SqlConnection(_connectionString))
                 {
-                    var parameters = new { Id = id, Status = status };
-                    dbConnection.Execute(query, parameters);
+                    var parameters = new
+                    {
+                        Status = status,
+                        Email = email
+                    };
+
+                    int rowsAffected = dbConnection.Execute(query, parameters);
+
+                    if (rowsAffected == 0)
+                    {
+                        throw new Exception($"No appointment found with email {email} to update");
+                    }
                 }
             }
             catch (Exception ex)
             {
-                throw new Exception("Could not update appointment status", ex);
+                throw new Exception($"Could not update appointment: {ex.Message}", ex);
             }
+        }
+        public void UpdateAppointment(string email, Appointment appointmentDetail)
+        {
+            try
+            {
+                string query = @"UPDATE dbo.Appointments 
+                        SET PatientName = @PatientName,
+                            AppointmentDate = @AppointmentDate,
+                            Department = @Department,
+                            Status = @Status
+                        WHERE Email = @Email";
 
+                using (IDbConnection dbConnection = new SqlConnection(_connectionString))
+                {
+                    var parameters = new
+                    {
+                        PatientName = appointmentDetail.PatientName,
+                        AppointmentDate = appointmentDetail.AppointmentDate,
+                        Department = appointmentDetail.Department,
+                        Status = appointmentDetail.Status,
+                        Email = email  
+                    };
+
+                    int rowsAffected = dbConnection.Execute(query, parameters);
+
+                    if (rowsAffected == 0)
+                    {
+                        throw new Exception($"No appointment found with email {email} to update");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Could not update appointment: {ex.Message}", ex);
+            }
         }
         public void AddAppointment(Appointment appointment)
         {
@@ -168,21 +216,46 @@ namespace HospitalApp.Repository
 
 
         }
-        public void DeleteAppointment(string name)
+        public void DeleteAppointment(string email)
         {
             try
             {
                 string sqlQuery = @"UPDATE Appointments SET Status = 'Deleted' 
-            WHERE PatientName=@Name";
+            WHERE Email=@Email";
                 using (IDbConnection dbConnection = new SqlConnection(_connectionString))
                 {
-                    dbConnection.Execute(sqlQuery, new { Name = name });
+                    dbConnection.Execute(sqlQuery, new { Email = email });
                 }
 
             }
             catch
             {
-                throw new Exception($"Could not find the Appointment with the name {name}");
+                throw new Exception($"Could not find the Appointment with the name {email}");
+            }
+        }
+        public Appointment GetAppointmentByEmail(string email)
+        {
+            try
+            {
+                string sqlQuery = @"SELECT Id, PatientName, AppointmentDate, Department, Status, Email 
+                           FROM dbo.Appointments 
+                           WHERE Email = @Email";
+
+                using (IDbConnection dbConnection = new SqlConnection(_connectionString))
+                {
+                    var appointment = dbConnection.QueryFirstOrDefault<Appointment>(sqlQuery, new { Email = email });
+
+                    if (appointment == null)
+                    {
+                        throw new Exception($"Could not find the Appointment with email {email}");
+                    }
+
+                    return appointment;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Could not retrieve appointment for email {email}: {ex.Message}", ex);
             }
         }
         public ICollection<Appointment> GetTodaysAppointment()
